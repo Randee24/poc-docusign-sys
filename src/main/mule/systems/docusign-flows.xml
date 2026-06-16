@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<sub-flow name="docusign-auth-post-jwt-token-subflow" doc:id="b3a714fd-508d-4aed-8130-bf64e50700e8" >
+		<logger level="INFO" doc:name="[BEFORE] - [JWT TOKEN]" doc:id="f89b94bf-b387-446e-864c-ebf4c6a30263" message="[BEFORE] - [JWT TOKEN] - [#[correlationId]]" />
+		<ee:transform doc:name="Create JWT" doc:id="3be986f0-b299-4dfe-aff1-65f73ca92010" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="assertionKey" ><![CDATA[%dw 2.0
+import * from jwt::RSA
+output application/json
+---
+{
+	token: JWT(
+	{
+		"alg": "RS256",
+		"typ": "JWT"
+	},
+	{
+		"iss": p('secure::docuSign.integrationKey'),
+		"sub": p('secure::docuSign.userID'),
+		"aud": p('docuSign.jwt.host'),
+		"iat": (now()) as Number { unit: 'seconds' },
+		"exp": (now() + |PT3600S|) as Number { unit: 'seconds' },
+		"scope": "signature impersonation"		
+	},
+	p('secure::docuSign.rsa.privateKey'),'Sha256withRSA'),
+	
+	expiration: (now() + |PT3600S|)
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<ee:transform doc:name="vars authFormBody" doc:id="77523fe8-c4f9-479b-847d-bac77c680e2d" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="authFormBody" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"grant_type": p('docuSign.auth.grantType.jwt'),
+	"assertion": vars.assertionKey.token
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<http:request doc:name="HTTP POST JWT /token Request to DocuSign AUTH" doc:id="f7804840-0c0b-4803-bbfc-b7118d847c60" config-ref="HTTPS_Request_configuration_DOCU_SIGN_AUTH" method="POST" path="${docuSign.auth.http.endpoint.token}">
+			<http:body><![CDATA[#[%dw 2.0
+output application/x-www-form-urlencoded
+---
+vars.authFormBody]]]></http:body>
+		</http:request>
+		<logger level="INFO" doc:name="[AFTER] - [JWT TOKEN]" doc:id="47ecb5a4-169c-490a-b9ff-4b1ddd3ad918" message="[AFTER] - [JWT TOKEN] - [#[correlationId]]" />
+	</sub-flow>
+	<sub-flow name="docusign-create-envelope-subflow" doc:id="4585fa06-0d1f-4936-9a34-ae57c2a76868" >
+		<logger level="INFO" doc:name="[BEFORE] - [HTTP POST /envelopes]" doc:id="c917c1ea-9abf-451f-9dd4-1b2d0c8b2b51" message="[BEFORE] - [HTTP POST /envelopes] - [#[correlationId]] - [#[payload]]" />
+		<http:request doc:name="HTTP POST /envelopes Request DocuSign" doc:id="22f8883e-bb2a-4a21-af99-39fd1f292ac3" config-ref="HTTPS_Request_configuration_DOCU_SIGN" method="POST" path="${docuSign.http.endpoint.envelope.create}">
+			<http:headers><![CDATA[#[output application/java
+---
+{
+	"Authorization" : vars.tokenHeader
+}]]]></http:headers>
+			<http:uri-params><![CDATA[#[output application/java
+---
+{
+	"accountId" : vars.accountId
+}]]]></http:uri-params>
+		</http:request>
+		<logger level="INFO" doc:name="[AFTER] - [HTTP POST /envelopes]" doc:id="8059bbd3-9acd-4afc-9edc-31ddfa3ee2db" message="[AFTER] - [HTTP POST /envelopes] - [#[correlationId]] - [#[payload]]" />
+	</sub-flow>
+</mule>

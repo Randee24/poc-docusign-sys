@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="poc-docusign-sys-test-suite.xml" />
+	<munit:test name="happy-path-new-token-process-test" doc:id="a85bd495-5462-4347-bf54-af3d55d3878f" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when Retrieve OS Empty" doc:id="bb2eee6b-b736-4869-8d84-b68d59dc14e1" processor="os:retrieve">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Retrieve DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="25c76b52-676b-4b66-8c26-b22b5ad54dd8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when OAuth Token" doc:id="f8a26738-ec5f-43af-9c0b-3e91bb57e979" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST JWT /token Request to DocuSign AUTH" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f7804840-0c0b-4803-bbfc-b7118d847c60" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/auth-token-response.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock Store OS" doc:id="9116564a-1236-4665-803b-34579fe32e22" processor="os:store" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Store DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="14954d62-b127-43a0-a5f8-b7a49725456e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Create Contract Envelope" doc:id="d80466cf-5de2-4f17-aaf7-0e3c223839ec" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST /envelopes Request DocuSign" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="22f8883e-bb2a-4a21-af99-39fd1f292ac3" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/post-contract-envelope-response.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="7754d889-609c-4938-9f2d-0eebf7dacdb9" >
+				<munit:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/post-contract-envelope-response.dwl')]" encoding="UTF-8" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\contracts:application\json:poc-docusign-sys-config" doc:id="2cf21ee6-8b81-4008-809e-058df1d01026" name="post:\contracts:application\json:poc-docusign-sys-config"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:verify-call doc:name="Verify Last Logger Call" doc:id="24025410-ac4e-4b5d-801e-1e9723911baf" processor="logger" atLeast="1">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="[END] - [Impl POST Preview Envelope]" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="7ee44544-1272-455f-a90f-7788c4ed2598" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="[END] - [Impl POST Preview Envelope]" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="7ee44544-1272-455f-a90f-7788c4ed2598" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:verify-call>
+		</munit:validation>
+	</munit:test>
+
+</mule>

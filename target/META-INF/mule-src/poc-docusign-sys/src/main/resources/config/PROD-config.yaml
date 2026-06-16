@@ -1,0 +1,45 @@
+
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  basePath: "/api"
+
+app.name: "poc-docusign-sys"
+app.version: "v1"
+
+api:
+  id: ""
+
+####DOCU SIGN API
+docuSign:
+  http:
+    host: "PLACEHOLDER"
+    port: "443"
+    basePath: "/restapi/v2.1/accounts/{accountId}"
+    endpoint:
+      envelope:
+        create: "/envelopes"
+        
+  jwt:
+    host: "account.docusign.com"
+    
+  auth:
+    http:
+      host: "account.docusign.com"
+      port: "443"
+      basePath: "/oauth"
+      endpoint:
+        token: "/token"
+    grantType: 
+      jwt: "urn:ietf:params:oauth:grant-type:jwt-bearer"
+  accountId:
+    integration: "PLACEHOLDER" 
+  templateId:
+    contract: "PLACEHOLDER"
+  roleName:
+    customer: "Customer"
+    
+    
+    
+    
+        

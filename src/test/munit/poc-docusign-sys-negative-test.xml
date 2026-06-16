@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="poc-docusign-sys-test-suite.xml" />
+	<munit:test name="poc-docusign-sys-test-suite-post-bad-request-test" doc:id="1ec5c93d-4d8c-4e74-9c2e-7f77b3ef96fe" description="Test" expectedErrorType="DOCUSIGN:VALIDATION_ERROR">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when Retrieve OS Empty" doc:id="a26af2dc-14ab-41c2-b7c0-716b83f42347" processor="os:retrieve">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="Retrieve DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="25c76b52-676b-4b66-8c26-b22b5ad54dd8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when OAuth Token" doc:id="7ba5cded-3516-4632-875c-cf583fca4e3c" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST JWT /token Request to DocuSign AUTH" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f7804840-0c0b-4803-bbfc-b7118d847c60" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/auth-token-response.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock Store OS" doc:id="699eabb8-eaac-43e0-bec7-fedf238e9654" processor="os:store" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Store DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="14954d62-b127-43a0-a5f8-b7a49725456e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Create Contract Envelope" doc:id="fd898535-38c6-4ad3-9751-fab9c85fa5ac" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST /envelopes Request DocuSign" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="22f8883e-bb2a-4a21-af99-39fd1f292ac3" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="6f7fe20e-3be7-4825-b55e-c5f04ed6a307">
+				<munit:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/post-contract-envelope-response.dwl')]" encoding="UTF-8" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\contracts:application\json:poc-docusign-sys-config" doc:id="d7fa2e6c-ec52-40ad-badb-e010f7c37a92" name="post:\contracts:application\json:poc-docusign-sys-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="poc-docusign-sys-test-suite-post-connectivity-test" doc:id="032e7fb4-79a8-4f28-8a16-1940b9c1ba47" description="Test" expectedErrorType="DOCUSIGN:RETRYABLE_ERROR" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when Retrieve OS Empty" doc:id="762e83fb-ee8c-4cbb-9b17-a72252104b00" processor="os:retrieve" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Retrieve DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="25c76b52-676b-4b66-8c26-b22b5ad54dd8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when OAuth Token" doc:id="8ccf6a19-caa3-49b5-8d73-08b310147322" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST JWT /token Request to DocuSign AUTH" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f7804840-0c0b-4803-bbfc-b7118d847c60" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/auth-token-response.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock Store OS" doc:id="b49a9836-f3ef-4f0c-bed3-e88c082e9adb" processor="os:store" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Store DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="14954d62-b127-43a0-a5f8-b7a49725456e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Create Contract Envelope" doc:id="06cff713-c9b3-4c4f-b28d-cb43e1d4d70d" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST /envelopes Request DocuSign" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="22f8883e-bb2a-4a21-af99-39fd1f292ac3" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="be48242a-d52a-4544-8c61-6c16dced3515" >
+				<munit:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/post-contract-envelope-response.dwl')]" encoding="UTF-8" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\contracts:application\json:poc-docusign-sys-config" doc:id="9e8f73de-ba1f-4897-bd8f-64514ac00ebe" name="post:\contracts:application\json:poc-docusign-sys-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="poc-docusign-sys-test-suite-post-unauthorized-test" doc:id="558f1f4b-523d-4521-b3f5-336fdc047b73" description="Test" expectedErrorType="DOCUSIGN:AUTH_ERROR" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when Retrieve OS Empty" doc:id="44777e71-6a16-40cc-8c8d-cfc6e925033a" processor="os:retrieve" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Retrieve DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="25c76b52-676b-4b66-8c26-b22b5ad54dd8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when OAuth Token" doc:id="9dc3d90c-4269-4315-b0b6-79c03c9a56be" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST JWT /token Request to DocuSign AUTH" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="f7804840-0c0b-4803-bbfc-b7118d847c60" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/auth-token-response.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock Store OS" doc:id="a013b5e6-9255-4617-ac23-73a5b72cf840" processor="os:store" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Store DocuSign Token" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="14954d62-b127-43a0-a5f8-b7a49725456e" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/os-empty.dwl')]" mediaType="application/json" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Create Contract Envelope" doc:id="28fedafe-725f-45b3-bd35-e91a77e97e75" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="HTTP POST /envelopes Request DocuSign" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="22f8883e-bb2a-4a21-af99-39fd1f292ac3" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="HTTP:UNAUTHORIZED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="3a2e63fc-c621-4842-bad9-ae86fd5c6b40" >
+				<munit:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://negative/post-contract-envelope-response.dwl')]" encoding="UTF-8" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\contracts:application\json:poc-docusign-sys-config" doc:id="99b1113b-04b6-43b3-a8cd-6c904843a5c2" name="post:\contracts:application\json:poc-docusign-sys-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="poc-docusign-sys-test-suite-poc-docusign-sys-main-flow-test" doc:id="329a0cbe-186c-4971-8fb7-ea076992eb60" description="Test" expectedErrorType="MULE:UNKNOWN">
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="44262c58-a088-4634-8c3c-38a9e5f21b77" >
+				<munit:payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;readUrl('classpath://positive/post-contract-envelope-response.dwl')]" encoding="UTF-8" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to poc-docusign-sys-main" doc:id="c7210763-813d-49a6-b62d-1f93886bf8f9" name="poc-docusign-sys-main" />
+		</munit:execution>
+	</munit:test>
+
+</mule>

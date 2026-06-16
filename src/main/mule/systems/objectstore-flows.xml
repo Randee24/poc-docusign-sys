@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<sub-flow name="objectstore-store-docusign-token-subflow" doc:id="f59fbcc2-e03f-427e-b1a0-a3ba95d79240" >
+		<logger level="INFO" doc:name="[BEFORE] - [OBJECSTORE] - [Store DocuSign Token]" doc:id="161ecf05-3d63-408f-a694-b14af0b7ae92" message="[BEFORE] - [OBJECSTORE] - [Store DocuSign Token] - [#[correlationId]]" />
+		<os:store doc:name="Store DocuSign Token" doc:id="14954d62-b127-43a0-a5f8-b7a49725456e" objectStore="Object_store" key='#["token-docusign-" ++ vars.opportunityId]' />
+		<logger level="INFO" doc:name="[AFTER] - [OBJECSTORE] - [Store DocuSign Token]" doc:id="01e16fcb-7064-4243-8eda-55c179dd5b4f" message="[AFTER] - [OBJECSTORE] - [Store DocuSign Token] - [#[correlationId]]" />
+	</sub-flow>
+	<sub-flow name="objectstore-retrieve-docusign-token-subflow" doc:id="fb717a3b-6e51-4936-b7c1-9acf4794f33f" >
+		<logger level="INFO" doc:name="[BEFORE] - [OBJECSTORE] - [Retrieve DocuSign Token]" doc:id="247c8a80-ab36-4953-9aa5-a73bff970305" message="[BEFORE] - [OBJECSTORE] - [Retrieve DocuSign Token] - [#[correlationId]]" />
+		<os:retrieve doc:name="Retrieve DocuSign Token" doc:id="25c76b52-676b-4b66-8c26-b22b5ad54dd8" key='#["token-docusign-" ++ vars.opportunityId]' objectStore="Object_store">
+			<os:default-value><![CDATA[#[{}]]]></os:default-value>
+		</os:retrieve>
+		<logger level="INFO" doc:name="[AFTER] - [OBJECSTORE] - [Retrieve DocuSign Token]" doc:id="c54a750f-8f56-48cc-8b9e-da1f4de601bb" message="[AFTER] - [OBJECSTORE] - [Retrieve DocuSign Token] - [#[correlationId]]" />
+	</sub-flow>
+</mule>

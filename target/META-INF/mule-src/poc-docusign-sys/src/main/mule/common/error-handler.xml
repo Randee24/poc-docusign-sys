@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:vm="http://www.mulesoft.org/schema/mule/vm"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/vm http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	
+	<error-handler name="global-error-handler" doc:id="3241c4b8-0b8e-4a67-9082-a355ac322bef" >
+		<on-error-propagate type="HTTP:BAD_REQUEST">
+
+        <logger level="ERROR" message="DocuSign validation error" doc:name="DocuSign validation error" />
+
+        <raise-error type="DOCUSIGN:VALIDATION_ERROR" description="DocuSign request body invalid" doc:name="DOCUSIGN:VALIDATION_ERROR" />
+
+    </on-error-propagate>
+		<on-error-propagate type="CONNECTIVITY:* HTTP:SERVER_ERROR HTTP:TOO_MANY_REQUESTS">
+
+        <logger level="ERROR" message="DocuSign retryable failure" doc:name="DocuSign retryable failure" />
+
+        <raise-error type="DOCUSIGN:RETRYABLE_ERROR" description="Temporary DocuSign failure" doc:name="DOCUSIGN:RETRYABLE_ERROR" />
+
+    </on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" type="HTTP:UNAUTHORIZED">
+
+        <logger level="ERROR" message="DocuSign authentication error" doc:name="DocuSign authentication error" />
+
+        <raise-error type="DOCUSIGN:AUTH_ERROR" description="Authentication failure with DocuSign" doc:name="DOCUSIGN:AUTH_ERROR" />
+
+    </on-error-propagate>
+		<on-error-propagate type="ANY">
+
+        <logger level="ERROR" message="Unexpected DocuSign system error" doc:name="Unexpected DocuSign system error" />
+
+        <raise-error type="DOCUSIGN:UNEXPECTED_ERROR" description="Unexpected DocuSign error" doc:name="DOCUSIGN:UNEXPECTED_ERROR" />
+
+    </on-error-propagate>
+	</error-handler>
+
+	
+	</mule>

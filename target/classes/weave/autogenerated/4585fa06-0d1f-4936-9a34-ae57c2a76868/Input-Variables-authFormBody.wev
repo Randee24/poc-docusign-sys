@@ -1,0 +1,7 @@
+%dw 2.0
+
+type auto_4585fa06_0d1f_4936_9a34_ae57c2a76868_Input_Variables_authFormBody = {|
+  grant_type: String, 
+  assertion: Any
+|}
+

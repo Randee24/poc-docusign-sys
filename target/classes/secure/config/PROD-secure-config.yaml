@@ -1,0 +1,10 @@
+####DOCU SIGN API
+docuSign:
+  integrationKey: "![PLACEHOLDER]"
+  userID: "![PLACEHOLDER]"
+  
+  rsa: 
+    privateKey: "![PLACEHOLDER]"
+    
+
+  

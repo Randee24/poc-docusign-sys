@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<sub-flow name="impl-docusign-post-envelope-subflow" doc:id="42c5d145-ce92-486a-9d3a-686b29197ce4" >
+		<logger level="INFO" doc:name="[START] - [Impl POST Preview Envelope]" doc:id="0a5cebb7-1582-4aa3-b1cf-26f759a011cc" message="[START] - [Impl POST Preview Envelope] - [#[correlationId]]" />
+		<ee:transform doc:name="vars opportunityId" doc:id="89229fce-d87a-44cf-b2f8-046d782cc6f2">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="opportunityId" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.contract.opportunityId
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="impl-docusign-authorization-subflow" doc:id="4ad666c7-6b6a-43d3-b934-5c96d61e50c9" name="impl-docusign-authorization-subflow" target="token" />
+		<set-variable value="#[%dw 2.0&#10;output application/json&#10;---&#10;p('docuSign.accountId.integration')]" doc:name="accountId" doc:id="7898f3c1-84bc-4469-aa58-89ef57394274" variableName="accountId" />
+		<ee:transform doc:name="vars tokenHeader and JSON Request Payload" doc:id="5af042dc-46d0-467f-b8ee-8d192157ddff">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    "emailSubject": "POC May "++ now(),
+    "templateId": p('docuSign.templateId.contract'),
+    "status": "sent",
+    "templateRoles": [
+        {
+            "roleName": p('docuSign.roleName.customer'),
+            "name": payload.signer.fullName,
+            "email": payload.signer.email,
+            "tabs": {
+                "textTabs": [
+                    {
+                        "tabLabel": "CustomerFullName",
+                        "value": payload.signer.fullName,
+                        "locked": "true"
+                    },
+                    {
+                        "tabLabel": "OpportunityID",
+                        "value": payload.contract.opportunityId,
+                        "locked": "true"
+                    },
+                    {
+                        "tabLabel": "ContractAmount",
+                        "value": payload.contract.amount,
+                        "locked": "true"
+                    },
+                    {
+                        "tabLabel": "ProductName",
+                        "value": payload.contract.productName,
+                        "locked": "true"
+                    }
+                    ,
+                    {
+                        "tabLabel": "ExpirationDate",
+                        "value": payload.contract.expirationDate,
+                        "locked": "true"
+                    }
+                ]
+            }
+        }
+    ]
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="tokenHeader"><![CDATA[%dw 2.0
+output application/json
+---
+"Bearer " ++ (vars.token.access_token default "")
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="docusign-create-envelope-subflow" doc:id="2c7c3137-3950-40d0-b2bf-7d62198e37b9" name="docusign-create-envelope-subflow" />
+		<ee:transform doc:name="JSON Response Payload" doc:id="c9820cd9-837d-40cd-aabf-a2f04f184928">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "200",
+  statusCode: "Success",
+  data: payload default {}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="[END] - [Impl POST Preview Envelope]" doc:id="7ee44544-1272-455f-a90f-7788c4ed2598" message="[END] - [Impl POST Preview Envelope] - [#[correlationId]] - [#[payload]]" />
+	</sub-flow>
+	<sub-flow name="impl-docusign-authorization-subflow" doc:id="f9410046-da94-4a6f-971d-7c0d7b4af54f" >
+		<logger level="INFO" doc:name="[START] - [Impl Authorization]" doc:id="e6dc8b0d-c189-4ec3-b58c-d077f2985209" message="[START] - [Impl Authorization] - [#[correlationId]]" />
+		<flow-ref doc:name="objectstore-retrieve-docusign-token-subflow" doc:id="c2e4c4bb-2c37-4729-90f7-fe0986a4d8ab" name="objectstore-retrieve-docusign-token-subflow" />
+		<choice doc:name="Choice" doc:id="07ef6004-26c3-4ed2-9f2b-ace6efdef6e9" >
+			<when expression="#[isEmpty(payload)]" >
+				<logger level="INFO" doc:name="[CHOICE] - [No Token Retrieved]" doc:id="69f4bb77-a3f0-42aa-9574-f541139add98" message="[CHOICE] -  [No Token Retreive] - [#[correlationId]]" />
+				<flow-ref doc:name="docusign-auth-post-jwt-token-subflow" doc:id="042da6c9-7faf-48cd-82a8-a6173f619ae4" name="docusign-auth-post-jwt-token-subflow" />
+				<flow-ref doc:name="objectstore-store-docusign-token-subflow" doc:id="46f2d142-63d5-4a25-b0ca-8424aeca316a" target="storeTokenResult" name="objectstore-store-docusign-token-subflow"/>
+			</when>
+			<otherwise >
+				<logger level="INFO" doc:name="[CHOICE] - [Default] - [Token Retrieved]" doc:id="b450f9cb-42dd-4c66-9a68-b6676630c96e" message="[CHOICE] - [Default] - [Token Retrieved] - [#[correlationId]]" />
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="[END] - [Impl Authorization]" doc:id="7f1b8afc-8fae-4495-acb2-ded44cc5afdb" message="[END] - [Impl Authorization] - [#[correlationId]]" />
+	</sub-flow>
+</mule>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:vm="http://www.mulesoft.org/schema/mule/vm"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/vm http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+	<http:request-config name="HTTPS_Request_configuration_DOCU_SIGN" doc:name="HTTP Request configuration" doc:id="a1b21e9b-3c29-4b6c-b024-f70bebf574fe" basePath="${docuSign.http.basePath}" >
+		<http:request-connection host="${docuSign.http.host}" port="${docuSign.http.port}" protocol="HTTPS">
+			<reconnection >
+				<reconnect count="3" />
+			</reconnection>
+		</http:request-connection>
+	</http:request-config>
+	<http:request-config name="HTTPS_Request_configuration_DOCU_SIGN_AUTH" doc:name="HTTP Request configuration" doc:id="187e7211-d081-4b20-8fc0-59b0ef77d29c" basePath="${docuSign.auth.http.basePath}" >
+		<http:request-connection protocol="HTTPS" host="${docuSign.auth.http.host}" port="${docuSign.auth.http.port}" >
+			<reconnection >
+				<reconnect count="3" />
+			</reconnection>
+		</http:request-connection>
+	</http:request-config>
+	<os:object-store name="Object_store" doc:name="Object store" doc:id="5cf8d7e1-056a-420f-88f0-4ea17ef1ab56" entryTtl="100" expirationInterval="10" expirationIntervalUnit="SECONDS"/>
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="553552d4-bbac-4c70-99bd-aadf2f5974c2" file="secure/config/${env}-secure-config.yaml" key="${key}">
+		<secure-properties:encrypt algorithm="Blowfish" />
+	</secure-properties:config>
+	<configuration-properties doc:name="Configuration properties" doc:id="e7001f76-e726-4e5d-b70c-55f79170bde4" file="config/${env}-config.yaml" />
+	<configuration doc:name="Configuration" doc:id="febed864-1e11-4396-838b-ce0f23535ef2" defaultErrorHandler-ref="global-error-handler" />
+</mule>
